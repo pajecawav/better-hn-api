@@ -1,10 +1,8 @@
-import { child, get, query } from "firebase/database";
 import { defineHandler, HTTPError } from "nitro";
 import { withServerTiming } from "nitro/h3";
 
-import { dbRef } from "~/src/lib/firebase";
+import { resolveUser } from "~/src/lib/resolvers";
 import { transformUser } from "~/src/lib/transformers";
-import type { HackerNewsUser } from "~/src/lib/types";
 
 export default defineHandler(async event => {
 	const id = event.context.params?.id;
@@ -13,11 +11,7 @@ export default defineHandler(async event => {
 		throw new HTTPError({ status: 400, message: "Missing user id param" });
 	}
 
-	const snapshot = await withServerTiming(event, "fetch", () =>
-		get(query(child(dbRef(), `user/${id}`))),
-	);
-
-	const user = snapshot.val() as HackerNewsUser;
+	const user = await withServerTiming(event, "fetch", () => resolveUser(event, id));
 
 	if (!user?.id) {
 		throw new HTTPError({ status: 404, message: "User not found" });

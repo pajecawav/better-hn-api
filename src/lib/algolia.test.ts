@@ -2,7 +2,12 @@ import { afterAll, beforeEach, describe, expect, mock, setSystemTime, spyOn, tes
 
 import type { H3Event } from "nitro";
 
-import { algoliaRateLimited, resetAlgoliaRateLimit, resolveAlgoliaItem } from "./algolia";
+import {
+	algoliaRateLimited,
+	resetAlgoliaRateLimit,
+	resolveAlgoliaItem,
+	resolveAlgoliaUserActivity,
+} from "./algolia";
 
 // The lib resolves `fetch` from the global scope on every call.
 const realFetch = globalThis.fetch;
@@ -82,6 +87,7 @@ beforeEach(() => {
 });
 
 afterAll(() => {
+	resetAlgoliaRateLimit();
 	globalThis.fetch = realFetch;
 	warnSpy.mockRestore();
 	setSystemTime();
@@ -232,5 +238,84 @@ describe("resolveAlgoliaItem", () => {
 		// shared between bun test files in one run).
 		fetchMock.mockResolvedValueOnce(jsonResponse({ ...algoliaStory, id: 7011 }));
 		await resolveAlgoliaItem(event, 7011);
+	});
+});
+
+describe("resolveAlgoliaUserActivity", () => {
+	test("loads the requested author's page and preserves the discussion link", async () => {
+		fetchMock.mockResolvedValueOnce(
+			jsonResponse({
+				hits: [
+					{
+						objectID: "9224",
+						created_at_i: 1175714300,
+						comment_text: "A comment",
+						story_id: 8863,
+						story_title: "My YC app",
+					},
+				],
+				nbPages: 2,
+			}),
+		);
+
+		expect(await resolveAlgoliaUserActivity(event, "BrandonM", "comments", 2)).toEqual({
+			kind: "comments",
+			page: 2,
+			pageSize: 30,
+			hasMore: false,
+			items: [
+				{
+					id: 9224,
+					time: 1175714300,
+					content: "A comment",
+					story_id: 8863,
+					story_title: "My YC app",
+				},
+			],
+		});
+		const [url] = fetchMock.mock.calls[0] ?? [];
+		expect(url).toBe(
+			"https://hn.algolia.com/api/v1/search_by_date?tags=comment%2Cauthor_BrandonM&page=1&hitsPerPage=30",
+		);
+	});
+
+	test("keeps stale pages on 429 and shares cooldown with item requests", async () => {
+		fetchMock.mockResolvedValueOnce(jsonResponse({ hits: [], nbPages: 0 }));
+		const cached = await resolveAlgoliaUserActivity(event, "jl", "submissions", 1);
+		setSystemTime(new Date("2026-11-19T12:01:01Z"));
+		fetchMock.mockResolvedValueOnce(
+			new Response("rate limit", { status: 429, headers: { "retry-after": "120" } }),
+		);
+
+		expect(await resolveAlgoliaUserActivity(event, "jl", "submissions", 1)).toEqual(cached);
+		expect(algoliaRateLimited()).toBe(true);
+		await expectRejects(() => resolveAlgoliaItem(event, 7002), /cooldown active/);
+		await expectRejects(
+			() => resolveAlgoliaUserActivity(event, "jl", "submissions", 2),
+			/cooldown active/,
+		);
+		expect(await resolveAlgoliaUserActivity(event, "jl", "submissions", 1)).toEqual(cached);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	test("an in-flight item success does not clear a cooldown started by activity", async () => {
+		const itemResponse = Promise.withResolvers<Response>();
+		const itemStarted = Promise.withResolvers<void>();
+		fetchMock.mockImplementationOnce(() => {
+			itemStarted.resolve();
+			return itemResponse.promise;
+		});
+		const item = resolveAlgoliaItem(event, 7012);
+		await itemStarted.promise;
+
+		fetchMock.mockResolvedValueOnce(new Response("rate limit", { status: 429 }));
+		await expectRejects(
+			() => resolveAlgoliaUserActivity(event, "jl", "comments", 3),
+			/rate limited/,
+		);
+		itemResponse.resolve(jsonResponse({ ...algoliaStory, id: 7012 }));
+
+		expect((await item)?.item.id).toBe(7012);
+		expect(algoliaRateLimited()).toBe(true);
 	});
 });

@@ -35,6 +35,12 @@ User profile.
 
 Example: curl https://api.bhn.pajecawav.dev/user/jl
 
+### GET /user/:id/submissions and /user/:id/comments
+Public activity from the HN search index, newest first.
+Use ?page=2 to paginate (default: 1, 30 entries per page).
+Returns { kind, page, pageSize, hasMore, items }.
+When Algolia is rate limited, uncached pages return 503 with Retry-After.
+
 ## Notes
 - Responses are cached with stale-while-revalidate.
 - Timing info is exposed via the Server-Timing header.
