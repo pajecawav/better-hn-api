@@ -114,6 +114,17 @@ curl "https://api.bhn.pajecawav.dev/user/jl"
 }
 ```
 
+### `GET /user/:id/submissions` and `GET /user/:id/comments`
+
+Public activity, newest first. Use `?page=2` for the next page (default: `1`).
+Both return `{ kind, page, pageSize, hasMore, items }` with up to 30 entries.
+Submissions use the topic feed shape; comments return `id`, `time`, `content`,
+and, when available, `story_id` and `story_title`.
+
+Activity comes from the HN search index, so recent entries can take time to appear.
+During Algolia rate limiting, cached pages can still be served; uncached pages
+return `503` with `Retry-After`.
+
 ## Getting started
 
 ```bash

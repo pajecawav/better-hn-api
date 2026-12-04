@@ -3,7 +3,7 @@ import type { H3Event } from "nitro";
 import { defineCachedFunction } from "nitro/cache";
 
 import { dbRef } from "./firebase";
-import type { HackerNewsItem } from "./types";
+import type { HackerNewsItem, HackerNewsUser } from "./types";
 
 export const resolveItem = defineCachedFunction(
 	async (_event: H3Event, id: number): Promise<HackerNewsItem | null> => {
@@ -18,6 +18,22 @@ export const resolveItem = defineCachedFunction(
 		maxAge: 60,
 		staleMaxAge: 20,
 		getKey: (_, id) => `item/${id}`,
+	},
+);
+
+export const resolveUser = defineCachedFunction(
+	async (_event: H3Event, id: string): Promise<HackerNewsUser | null> => {
+		const snapshot = await get(child(dbRef(), `user/${id}`));
+
+		return snapshot.val() as HackerNewsUser | null;
+	},
+	{
+		base: "hn",
+		name: "user",
+		swr: true,
+		maxAge: 60,
+		staleMaxAge: 120,
+		getKey: (_, id) => `user/${id}`,
 	},
 );
 

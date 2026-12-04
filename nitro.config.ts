@@ -34,6 +34,8 @@ export default defineConfig({
 	routeRules: {
 		"/**": { cache: listCache },
 		"/item/**": { cache: itemCache },
+		// User activity owns its page cache and handles rate limits before responding.
+		"/user/:id/:activity": { cache: false },
 	},
 	kv: {
 		hn: {
