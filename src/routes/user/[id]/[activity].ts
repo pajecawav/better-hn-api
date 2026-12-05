@@ -32,7 +32,7 @@ export default defineHandler(async event => {
 			throw new HTTPError({
 				status: 503,
 				message: "User activity is temporarily unavailable",
-				headers: { "retry-after": String(error.retryAfter), "cache-control": "no-store" },
+				headers: { "retry-after": String(error.retryAfter) },
 			});
 		}
 

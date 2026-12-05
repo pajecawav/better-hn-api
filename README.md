@@ -125,6 +125,20 @@ Activity comes from the HN search index, so recent entries can take time to appe
 During Algolia rate limiting, cached pages can still be served; uncached pages
 return `503` with `Retry-After`.
 
+## Caching
+
+Successful public reads send `Cache-Control: public, max-age=30, stale-while-revalidate=60`.
+Errors send `Cache-Control: no-store`. Nitro also caches on the server and refreshes
+stale entries on demand. The activity cache is keyed by user, activity type, and page.
+
+When publishing the API through Cloudflare Tunnel, [add or check the Cache Rule](https://developers.cloudflare.com/cache/how-to/cache-rules/settings/)
+for the public API hostname: **Eligible for cache**, **Edge TTL → Use cache-control
+header if present, bypass cache if not**, **Browser TTL → Respect origin**, and
+leave serving stale while revalidating enabled. Keep the query string in the cache
+key so `page`, `offset`, `limit`, and `source` still select different responses.
+Verify with repeated GETs: look for `CF-Cache-Status: HIT` and `Age`, and for
+`UPDATING` when an expired entry is served during a background refresh.
+
 ## Getting started
 
 ```bash

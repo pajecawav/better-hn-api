@@ -27,9 +27,7 @@
 	},
 	"dependencies": {
 		"dayjs": "^1.11.23",
-		"firebase": "^13.2.0",
-		"lru-cache": "^11.5.3",
-		"unstorage": "2.0.0-beta.0"
+		"firebase": "^13.2.0"
 	},
 	"trustedDependencies": [
 		"@firebase/util",
