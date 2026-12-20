@@ -92,6 +92,7 @@ interface AlgoliaNode {
 	url: string | null;
 	points: number | null;
 	parent_id: number | null;
+	story_id?: number | null;
 	children?: AlgoliaNode[];
 }
 
@@ -125,7 +126,12 @@ export const resolveAlgoliaItem = defineCachedFunction(
 			throw new Error(`algolia: unexpected status ${response.status}`);
 		}
 
-		return mapNode((await response.json()) as AlgoliaNode);
+		const node = (await response.json()) as AlgoliaNode;
+		const tree = mapNode(node);
+		if (node.type === "comment" && node.story_id) {
+			tree.storyId = node.story_id;
+		}
+		return tree;
 	},
 	{
 		base: "hn",

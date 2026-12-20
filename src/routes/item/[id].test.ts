@@ -118,6 +118,27 @@ describe("GET /item/:id via firebase (?source=fb)", () => {
 		expect(second.comments[0]?.parts).toBeUndefined();
 	});
 
+	test("follows parent pointers for a nested comment without expanding the story", async () => {
+		setFirebaseData("v0/item/8102", { id: 8102, type: "comment", parent: 8101 });
+		setFirebaseData("v0/item/8101", { id: 8101, type: "comment", parent: 8100 });
+		setFirebaseData("v0/item/8100", {
+			id: 8100,
+			type: "story",
+			title: "Original story",
+			kids: [8101],
+			descendants: 15,
+		});
+
+		const item = await itemRoute(makeEvent({ params: { id: "8102" }, query: "source=fb" }));
+		expect(item).toMatchObject({
+			parent: 8101,
+			story_id: 8100,
+			story: { id: 8100, title: "Original story", comments_count: 15 },
+			comments: [],
+		});
+		expect(item.story).not.toHaveProperty("comments");
+	});
+
 	test("marks deleted comments as [deleted]", async () => {
 		setFirebaseData("v0/item/6001", {
 			id: 6001,
@@ -248,6 +269,31 @@ describe("GET /item/:id with ?source=algolia", () => {
 		expect(item.comments[0]).toMatchObject({ id: 7101, level: 0, parent: 7100 });
 		expect(item.comments[0]?.comments[0]).toMatchObject({ id: 7102, level: 1 });
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	test("loads the original story directly for a nested comment, not for each reply", async () => {
+		fetchMock.mockReset();
+		const [comment] = algoliaPayload(8201, 8202, 8203).children;
+		fetchMock.mockResolvedValueOnce(Response.json({ ...comment, story_id: 8200 }));
+		firebaseTree(8200, 8299);
+
+		const item = await itemRoute(makeEvent({ params: { id: "8202" } }));
+		expect(item).toMatchObject({
+			parent: 8201,
+			story_id: 8200,
+			story: { id: 8200, title: "Firebase story", user: "someone", points: 10 },
+			comments_count: 1,
+		});
+		expect(item.comments[0]).not.toHaveProperty("story");
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	test("keeps the thread and context ID if the story is unavailable", async () => {
+		const [comment] = algoliaPayload(8301, 8302, 8303).children;
+		fetchMock.mockResolvedValueOnce(Response.json({ ...comment, story_id: 8300 }));
+		const item = await itemRoute(makeEvent({ params: { id: "8302" } }));
+		expect(item).toMatchObject({ id: 8302, story_id: 8300, comments_count: 1 });
+		expect(item.story).toBeUndefined();
 	});
 
 	test("falls back to firebase when algolia has no item", async () => {

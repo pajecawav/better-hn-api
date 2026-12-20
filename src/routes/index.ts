@@ -21,6 +21,8 @@ Example: curl https://bhn-api.pajecawav.dev/news?limit=10
 
 ### GET /item/:id
 A single item with its full comment tree.
+For comment IDs, parent is the immediate parent. When available, story_id
+and story identify the original post and provide its feed metadata.
 
 Query params:
 - source — algolia (default) fetches the whole tree in one request

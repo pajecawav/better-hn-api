@@ -42,6 +42,7 @@ export interface HackerNewsUser {
 
 export interface HackerNewsItemTree {
 	item: HackerNewsItem;
+	storyId?: number;
 	comments: (HackerNewsItemTree | null)[];
 }
 
@@ -69,6 +70,8 @@ export interface Story {
  */
 export interface Item {
 	id: number;
+	story_id?: number;
+	story?: Story;
 	title: string;
 	points: number | null;
 	user: string | null;

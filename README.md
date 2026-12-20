@@ -62,6 +62,8 @@ curl "https://bhn-api.pajecawav.dev/news?limit=1"
 
 A single item with its full comment tree resolved server-side as nested `comments`.
 
+When the requested item is a comment (e.g. `/item/9272`), `parent` is its immediate parent (`9224`). The response also includes `story_id` (`8863`) and a `story` summary in the feed format when available. Only the requested comment gets this context. A missing story does not prevent reading the thread.
+
 Query params:
 
 | Param    | Default   | Notes                                                                                                                                                                                                                                                                                                                                                                                               |
