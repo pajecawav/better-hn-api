@@ -3,7 +3,7 @@ import { defineHandler } from "nitro";
 // Plain-text API reference served at `/` — keep in sync with README.md
 const DOCS = `better-hn-api — an alternative Hacker News API.
 
-Base URL: https://api.bhn.pajecawav.dev
+Base URL: https://bhn-api.pajecawav.dev
 Source:   https://github.com/pajecawav/better-hn-api
 
 ## Endpoints
@@ -17,7 +17,7 @@ Query params:
 - offset — skip the first N items (default: 0)
 - limit  — number of items to return (default: 30, max: 200)
 
-Example: curl https://api.bhn.pajecawav.dev/news?limit=10
+Example: curl https://bhn-api.pajecawav.dev/news?limit=10
 
 ### GET /item/:id
 A single item with its full comment tree.
@@ -28,12 +28,12 @@ Query params:
   falls back to Firebase on rate limits or misses); fb walks Firebase
   node by node and includes dead/deleted comments.
 
-Example: curl https://api.bhn.pajecawav.dev/item/8863
+Example: curl https://bhn-api.pajecawav.dev/item/8863
 
 ### GET /user/:id
 User profile.
 
-Example: curl https://api.bhn.pajecawav.dev/user/jl
+Example: curl https://bhn-api.pajecawav.dev/user/jl
 
 ### GET /user/:id/submissions and /user/:id/comments
 Public activity from the HN search index, newest first.

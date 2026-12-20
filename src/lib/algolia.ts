@@ -11,7 +11,7 @@ import type { HackerNewsItem, HackerNewsItemTree } from "./types";
 
 const ALGOLIA_API_URL = "https://hn.algolia.com/api/v1";
 const REQUEST_TIMEOUT_MS = 15_000;
-const USER_AGENT = "better-hn-api (+https://api.bhn.pajecawav.dev)";
+const USER_AGENT = "better-hn-api (+https://bhn-api.pajecawav.dev)";
 
 // Circuit breaker: after a 429 we stop calling the API entirely for a
 // cooldown window. Repeated rate limits escalate the window up to a cap;

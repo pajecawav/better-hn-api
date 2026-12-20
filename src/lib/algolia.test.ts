@@ -131,7 +131,7 @@ describe("resolveAlgoliaItem", () => {
 		expect(url).toBe("https://hn.algolia.com/api/v1/items/8863");
 		expect(init?.headers).toMatchObject({
 			accept: "application/json",
-			"user-agent": "better-hn-api (+https://api.bhn.pajecawav.dev)",
+			"user-agent": "better-hn-api (+https://bhn-api.pajecawav.dev)",
 		});
 	});
 

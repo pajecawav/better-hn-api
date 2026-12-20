@@ -2,7 +2,7 @@
 
 An alternative Hacker News API with UI-friendly JSON responses. Built with [Nitro](https://v3.nitro.build) and [Bun](https://bun.sh), served straight from HN's public Firebase database.
 
-**Live:** [https://api.bhn.pajecawav.dev](https://api.bhn.pajecawav.dev) — the root path returns the same reference as below in plain text.
+**Live:** [https://bhn-api.pajecawav.dev](https://bhn-api.pajecawav.dev) — the root path returns the same reference as below in plain text.
 
 ## Why
 
@@ -16,7 +16,7 @@ The official [HN API](https://github.com/HackerNews/API) returns raw Firebase it
 
 ## API
 
-Base URL: `https://api.bhn.pajecawav.dev`
+Base URL: `https://bhn-api.pajecawav.dev`
 
 ### `GET /:topic`
 
@@ -38,7 +38,7 @@ Query params:
 | `limit`  | `30`    | Must be `1..200` |
 
 ```bash
-curl "https://api.bhn.pajecawav.dev/news?limit=1"
+curl "https://bhn-api.pajecawav.dev/news?limit=1"
 ```
 
 ```json
@@ -69,7 +69,7 @@ Query params:
 | `source` | `algolia` | `algolia` fetches the whole tree in a single request from the [Algolia HN Search API](https://hn.algolia.com/api) — much faster on large threads, but omits dead/deleted comments and their replies, lags ~a minute on brand-new items, and falls back to Firebase when rate limited or the item is not indexed. `fb` walks HN's Firebase database node by node and includes dead/deleted comments. |
 
 ```bash
-curl "https://api.bhn.pajecawav.dev/item/8863"
+curl "https://bhn-api.pajecawav.dev/item/8863"
 ```
 
 ```json
@@ -101,7 +101,7 @@ curl "https://api.bhn.pajecawav.dev/item/8863"
 User profile.
 
 ```bash
-curl "https://api.bhn.pajecawav.dev/user/jl"
+curl "https://bhn-api.pajecawav.dev/user/jl"
 ```
 
 ```json
